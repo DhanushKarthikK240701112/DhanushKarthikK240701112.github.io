@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dhanushkarthikk240701112.github.io/sitemap.xml
