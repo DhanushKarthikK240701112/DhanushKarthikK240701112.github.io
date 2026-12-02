@@ -1,0 +1,23 @@
+{
+  "internships": [
+    {
+      "role": "Intern",
+      "company": "BVP IT Services",
+      "dates": "Internship",
+      "points": [
+        "Collected and organised data for the company's website.",
+        "Integrated the content into their web pages using plugins."
+      ],
+      "certificate": ""
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Introduction to Cybersecurity",
+      "issuer": "Cisco Networking Academy",
+      "date": "",
+      "link": "",
+      "image": ""
+    }
+  ]
+}

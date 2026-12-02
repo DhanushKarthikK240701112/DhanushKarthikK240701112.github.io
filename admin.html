@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portfolio Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  quiet, practical admin panel for one owner
+   IDEA   the back office of the portfolio: a form and two lists
+   PICTURE the lists themselves, with certificate thumbnails
+   COLOUR white, oxford blue ink, magenta for the one primary action
+   TYPE   Red Hat Display headings, Red Hat Text body
+   LAYOUT one centred column, form card above the lists; same on phone */
+:root{color-scheme:light;--bg:#f3f5fa;--card:#fff;--ink:#0b1f4b;--muted:#4a5878;--line:#dfe4ee;--accent:#e0115f;--ok:#0f7b4a;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,4vw,36px)}
+h2{font-size:22px;margin-bottom:14px}
+.top{background:var(--ink);color:#fff;padding:18px max(5vw,16px)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top a{color:#fff;font-weight:600}
+.wrap{max-width:900px;margin:0 auto}
+main{padding:28px max(5vw,16px) 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+.muted{color:var(--muted)}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=password],input[type=url],textarea,select{width:100%;font:16px "Red Hat Text",sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:1px;border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px}
+button,.btn{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.dark{background:var(--ink);color:#fff}
+button.ghost{border-color:var(--line)}
+button.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,#fff)}
+button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:500;display:none}
+.msg.show{display:block}
+.msg.ok{background:#e6f4ec;color:var(--ok)}
+.msg.err{background:#fbeaea;color:var(--err)}
+.msg.info{background:#eef1f8;color:var(--ink)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fafbfd}
+.drop img{width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff}
+.drop .pdf{width:120px;height:90px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;background:#fff}
+.list{display:grid;gap:12px}
+.it{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.it .th{width:88px;height:66px;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted);font-weight:700}
+.it h3{font-size:17px}
+.it .ops{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.it .ops button{min-height:38px;padding:0 10px;font-size:14px}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+ol{padding-left:20px}
+ol li{margin:4px 0}
+code{background:var(--bg);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:600px){.it{grid-template-columns:64px minmax(0,1fr)}.it .th{width:64px;height:50px}.it .ops{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Portfolio admin</h1><a href="./" target="_blank" rel="noopener">View my site ↗</a></div></header>
+
+<main><div class="wrap">
+
+  <!-- 1. CONNECT -->
+  <section class="card" id="connectCard">
+    <h2>Connect to GitHub</h2>
+    <p class="muted">This page saves your changes straight to your website. It needs a GitHub access key (token) the first time on each device.</p>
+    <label for="tok">GitHub token</label>
+    <input type="password" id="tok" autocomplete="off" placeholder="github_pat_...">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="remember" checked> Remember on this device</label>
+    <div class="actions"><button class="dark" id="connectBtn" type="button">Connect</button></div>
+    <details>
+      <summary>How do I get a token? (one time, 2 minutes)</summary>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (signed in as you).</li>
+        <li>Token name: <code>portfolio-admin</code>. Expiration: the longest you're comfortable with (you can make a new one any time).</li>
+        <li>Repository access: <b>Only select repositories</b> → choose <code id="repoName"></code>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+        <li>Click <b>Generate token</b>, copy it, paste it above and press Connect.</li>
+      </ol>
+      <p class="muted">Keep the token private, like a password. It only works on your portfolio repository.</p>
+    </details>
+    <div class="msg" id="connectMsg"></div>
+  </section>
+
+  <div id="app" hidden>
+    <!-- 2. FORM -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 id="formTitle" style="margin:0">Add new</h2>
+        <div class="seg" role="group" aria-label="Type">
+          <button type="button" id="tCert" aria-pressed="true">Certification</button>
+          <button type="button" id="tIntern" aria-pressed="false">Internship</button>
+        </div>
+      </div>
+
+      <form id="form" autocomplete="off">
+        <div id="certFields">
+          <label for="cName">Certificate name *</label>
+          <input type="text" id="cName" placeholder="e.g. Python for Everybody">
+          <div class="row2">
+            <div><label for="cIssuer">Issued by *</label><input type="text" id="cIssuer" placeholder="e.g. Coursera / Cisco / NPTEL"></div>
+            <div><label for="cDate">Date <small>(optional)</small></label><input type="text" id="cDate" placeholder="e.g. Mar 2026"></div>
+          </div>
+          <label for="cLink">Verification link <small>(optional)</small></label>
+          <input type="url" id="cLink" placeholder="https://...">
+        </div>
+
+        <div id="internFields" hidden>
+          <div class="row2">
+            <div><label for="iRole">Role *</label><input type="text" id="iRole" placeholder="e.g. Web Development Intern"></div>
+            <div><label for="iCompany">Company *</label><input type="text" id="iCompany" placeholder="e.g. BVP IT Services"></div>
+          </div>
+          <label for="iDates">Dates <small>(optional)</small></label>
+          <input type="text" id="iDates" placeholder="e.g. Jun 2026 – Jul 2026">
+          <label for="iPoints">What you did <small>(one point per line)</small></label>
+          <textarea id="iPoints" placeholder="Built the landing page in HTML and CSS&#10;Fixed responsive layout bugs"></textarea>
+        </div>
+
+        <label for="file">Certificate photo or PDF <small>(JPG, PNG or PDF)</small></label>
+        <div class="drop">
+          <div id="preview"></div>
+          <div>
+            <input type="file" id="file" accept="image/*,application/pdf">
+            <div class="muted" style="font-size:14px;margin-top:6px">Photos are resized automatically so your site stays fast.</div>
+            <button type="button" class="ghost" id="clearFile" hidden style="margin-top:8px">Remove photo</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit" id="saveBtn">Save to my website</button>
+          <button class="ghost" type="button" id="cancelEdit" hidden>Cancel editing</button>
+        </div>
+        <div class="msg" id="formMsg"></div>
+      </form>
+    </section>
+
+    <!-- 3. LISTS -->
+    <section class="card">
+      <h2>Certifications <span class="muted" id="cCount"></span></h2>
+      <div class="list" id="certList"></div>
+    </section>
+    <section class="card">
+      <h2>Internships <span class="muted" id="iCount"></span></h2>
+      <div class="list" id="internList"></div>
+    </section>
+    <p class="muted">Changes appear on your live site about 1 minute after saving. <button class="ghost" type="button" id="logout" style="min-height:36px;margin-left:6px">Disconnect this device</button></p>
+  </div>
+
+</div></main>
+
+<script>
+{
+  /* ---- settings: your GitHub username and repository ---- */
+  const OWNER = "DhanushKarthikK240701112";
+  const REPO = OWNER + ".github.io";
+  const BRANCH = "main";
+  /* -------------------------------------------------------- */
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+  const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
+  const store = { get(){ try { return localStorage.getItem("pf_tok") || ""; } catch(e){ return ""; } },
+                  set(v){ try { localStorage.setItem("pf_tok", v); } catch(e){} },
+                  del(){ try { localStorage.removeItem("pf_tok"); } catch(e){} } };
+  $("repoName").textContent = REPO;
+
+  let TOKEN = "", DATA = { internships: [], certifications: [] }, DATA_SHA = null;
+  let type = "cert", editIndex = -1, pending = null; /* pending = {blob, ext, url} or "remove" */
+
+  const say = (el, text, kind) => { const m = $(el); m.textContent = text; m.className = "msg show " + kind; };
+  const hush = el => { $(el).className = "msg"; };
+
+  async function gh(path, opts = {}) {
+    const r = await fetch(API + path, { ...opts, headers: { "Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json", ...(opts.headers || {}) } });
+    if (r.status === 404 && (!opts.method || opts.method === "GET")) return null;
+    if (!r.ok) { let t = ""; try { t = (await r.json()).message; } catch(e){} throw new Error(r.status + " " + (t || r.statusText)); }
+    return r.status === 204 ? {} : r.json();
+  }
+  const b64FromBytes = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64FromText = t => b64FromBytes(new TextEncoder().encode(t));
+  const textFromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+  async function loadData() {
+    const f = await gh("data.json?ref=" + BRANCH);
+    if (f) { DATA = JSON.parse(textFromB64(f.content)); DATA_SHA = f.sha; }
+    DATA.internships = DATA.internships || []; DATA.certifications = DATA.certifications || [];
+    renderLists();
+  }
+  async function saveData(message) {
+    const body = { message, branch: BRANCH, content: b64FromText(JSON.stringify(DATA, null, 2) + "\n") };
+    if (DATA_SHA) body.sha = DATA_SHA;
+    const r = await gh("data.json", { method: "PUT", body: JSON.stringify(body) });
+    DATA_SHA = r.content.sha;
+  }
+  async function uploadFile(blob, ext, base) {
+    const slug = (base || "certificate").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "certificate";
+    const path = `certificates/${slug}-${Date.now()}.${ext}`;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    await gh(path, { method: "PUT", body: JSON.stringify({ message: "Add certificate file " + path, branch: BRANCH, content: b64FromBytes(bytes) }) });
+    return path;
+  }
+  async function deleteFile(path) {
+    if (!path || !path.startsWith("certificates/")) return;
+    try { const f = await gh(path + "?ref=" + BRANCH); if (f) await gh(path, { method: "DELETE", body: JSON.stringify({ message: "Remove " + path, sha: f.sha, branch: BRANCH }) }); } catch (e) { /* file already gone: fine */ }
+  }
+
+  /* shrink photos to max 1800px JPEG */
+  function compress(file) {
+    return new Promise((res, rej) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => { URL.revokeObjectURL(u); b ? res(b) : rej(new Error("Could not read this image")); }, "image/jpeg", 0.85);
+      };
+      img.onerror = () => rej(new Error("This file isn't an image I can read. Try JPG or PNG."));
+      img.src = u;
+    });
+  }
+
+  /* ---- UI ---- */
+  const fileOf = it => type === "cert" ? it.image : it.certificate;
+  const thumb = p => !p ? `<div class="th">No photo</div>` : /\.pdf$/i.test(p) ? `<div class="th">PDF</div>` : `<img class="th" src="${esc(RAW + p)}" alt="">`;
+  function renderLists() {
+    const row = (it, i, kind, n) => `<div class="it">${thumb(kind === "cert" ? it.image : it.certificate)}
+      <div><h3>${esc(kind === "cert" ? it.name : it.role)}</h3><div class="muted">${esc(kind === "cert" ? [it.issuer, it.date].filter(Boolean).join(" · ") : [it.company, it.dates].filter(Boolean).join(" · "))}</div></div>
+      <div class="ops"><button type="button" data-act="up" data-k="${kind}" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button type="button" data-act="down" data-k="${kind}" data-i="${i}" ${i === n - 1 ? "disabled" : ""} aria-label="Move down">↓</button><button type="button" data-act="edit" data-k="${kind}" data-i="${i}">Edit</button><button type="button" class="danger" data-act="del" data-k="${kind}" data-i="${i}">Delete</button></div></div>`;
+    const C = DATA.certifications, I = DATA.internships;
+    $("certList").innerHTML = C.length ? C.map((it, i) => row(it, i, "cert", C.length)).join("") : `<div class="empty">No certifications yet. Add your first one above.</div>`;
+    $("internList").innerHTML = I.length ? I.map((it, i) => row(it, i, "intern", I.length)).join("") : `<div class="empty">No internships yet.</div>`;
+    $("cCount").textContent = "(" + C.length + ")"; $("iCount").textContent = "(" + I.length + ")";
+  }
+  function setType(t) {
+    type = t;
+    $("tCert").setAttribute("aria-pressed", t === "cert"); $("tIntern").setAttribute("aria-pressed", t === "intern");
+    $("certFields").hidden = t !== "cert"; $("internFields").hidden = t !== "intern";
+  }
+  function showPreview(src, isPdf) {
+    $("preview").innerHTML = !src ? "" : isPdf ? `<div class="pdf">PDF</div>` : `<img src="${esc(src)}" alt="Certificate preview">`;
+    $("clearFile").hidden = !src;
+  }
+  function resetForm() {
+    $("form").reset(); editIndex = -1; pending = null; showPreview("");
+    $("formTitle").textContent = "Add new"; $("saveBtn").textContent = "Save to my website"; $("cancelEdit").hidden = true;
+  }
+  function fillForm(kind, i) {
+    resetForm(); setType(kind); editIndex = i;
+    const it = kind === "cert" ? DATA.certifications[i] : DATA.internships[i];
+    if (kind === "cert") { $("cName").value = it.name || ""; $("cIssuer").value = it.issuer || ""; $("cDate").value = it.date || ""; $("cLink").value = it.link || ""; }
+    else { $("iRole").value = it.role || ""; $("iCompany").value = it.company || ""; $("iDates").value = it.dates || ""; $("iPoints").value = (it.points || []).join("\n"); }
+    const p = fileOf(it); if (p) showPreview(/\.pdf$/i.test(p) ? "pdf" : RAW + p, /\.pdf$/i.test(p));
+    $("formTitle").textContent = "Edit " + (kind === "cert" ? "certification" : "internship");
+    $("saveBtn").textContent = "Save changes"; $("cancelEdit").hidden = false;
+    $("form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("tCert").onclick = () => { if (editIndex < 0) setType("cert"); };
+  $("tIntern").onclick = () => { if (editIndex < 0) setType("intern"); };
+  $("cancelEdit").onclick = resetForm;
+  $("clearFile").onclick = () => { $("file").value = ""; pending = editIndex >= 0 ? "remove" : null; showPreview(""); };
+  $("file").onchange = async e => {
+    const f = e.target.files[0]; hush("formMsg"); if (!f) return;
+    try {
+      if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+        if (f.size > 8 * 1024 * 1024) throw new Error("PDF is larger than 8 MB. Please upload a smaller file or a photo.");
+        pending = { blob: f, ext: "pdf" }; showPreview("pdf", true);
+      } else {
+        const b = await compress(f); pending = { blob: b, ext: "jpg" }; showPreview(URL.createObjectURL(b), false);
+      }
+    } catch (err) { pending = null; $("file").value = ""; say("formMsg", err.message, "err"); }
+  };
+
+  $("form").onsubmit = async e => {
+    e.preventDefault(); hush("formMsg");
+    const isCert = type === "cert";
+    const entry = isCert
+      ? { name: $("cName").value.trim(), issuer: $("cIssuer").value.trim(), date: $("cDate").value.trim(), link: $("cLink").value.trim(), image: "" }
+      : { role: $("iRole").value.trim(), company: $("iCompany").value.trim(), dates: $("iDates").value.trim(), points: $("iPoints").value.split("\n").map(s => s.trim()).filter(Boolean), certificate: "" };
+    if (isCert ? !(entry.name && entry.issuer) : !(entry.role && entry.company)) { say("formMsg", isCert ? "Please fill in the certificate name and who issued it." : "Please fill in the role and company.", "err"); return; }
+    if (entry.link && !/^https?:\/\//i.test(entry.link)) entry.link = "https://" + entry.link;
+    const list = isCert ? DATA.certifications : DATA.internships;
+    const old = editIndex >= 0 ? list[editIndex] : null;
+    const key = isCert ? "image" : "certificate";
+    entry[key] = old ? (old[key] || "") : "";
+    $("saveBtn").disabled = true;
+    try {
+      await loadData();                                   /* get the newest copy first */
+      if (pending && pending !== "remove") { say("formMsg", "Uploading certificate…", "info"); entry[key] = await uploadFile(pending.blob, pending.ext, isCert ? entry.name : entry.company); }
+      if (pending === "remove") entry[key] = "";
+      say("formMsg", "Saving…", "info");
+      const L = isCert ? DATA.certifications : DATA.internships;
+      if (editIndex >= 0) L[editIndex] = entry; else L.unshift(entry);
+      await saveData((editIndex >= 0 ? "Update " : "Add ") + (isCert ? "certification: " + entry.name : "internship: " + entry.company));
+      if (old && old[key] && old[key] !== entry[key]) await deleteFile(old[key]);
+      renderLists(); resetForm();
+      say("formMsg", "Saved! It will show on your website in about 1 minute.", "ok");
+    } catch (err) {
+      say("formMsg", "Couldn't save: " + err.message + (/401|403/.test(err.message) ? " — your token may be wrong or expired. Disconnect and connect again." : ""), "err");
+    } finally { $("saveBtn").disabled = false; }
+  };
+
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const kind = b.dataset.k, i = +b.dataset.i, L = kind === "cert" ? DATA.certifications : DATA.internships;
+    if (b.dataset.act === "edit") return fillForm(kind, i);
+    const it = L[i], title = kind === "cert" ? it.name : it.role + " at " + it.company;
+    if (b.dataset.act === "del") {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirm delete"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Delete"; }, 4000); return; }
+      L.splice(i, 1);
+    } else {
+      const j = b.dataset.act === "up" ? i - 1 : i + 1; [L[i], L[j]] = [L[j], L[i]];
+    }
+    document.querySelectorAll("[data-act]").forEach(x => x.disabled = true);
+    try {
+      await saveData((b.dataset.act === "del" ? "Remove " : "Reorder ") + title);
+      if (b.dataset.act === "del") await deleteFile(kind === "cert" ? it.image : it.certificate);
+      say("formMsg", b.dataset.act === "del" ? "Deleted. Your website updates in about 1 minute." : "Order saved.", "ok");
+    } catch (err) { say("formMsg", "Couldn't save: " + err.message, "err"); await loadData().catch(() => {}); }
+    renderLists();
+  });
+
+  async function connect(tok, silent) {
+    TOKEN = tok.trim(); if (!TOKEN) { say("connectMsg", "Paste your token first.", "err"); return; }
+    $("connectBtn").disabled = true; if (!silent) say("connectMsg", "Connecting…", "info");
+    try {
+      await loadData();
+      if ($("remember").checked) store.set(TOKEN);
+      $("connectCard").hidden = true; $("app").hidden = false;
+    } catch (err) {
+      say("connectMsg", "Couldn't connect (" + err.message + "). Check the token has Contents: Read and write on " + REPO + ".", "err");
+    } finally { $("connectBtn").disabled = false; }
+  }
+  $("connectBtn").onclick = () => connect($("tok").value);
+  $("tok").addEventListener("keydown", e => { if (e.key === "Enter") connect($("tok").value); });
+  $("logout").onclick = () => { store.del(); location.reload(); };
+
+  const saved = store.get(); if (saved) connect(saved, true);
+}
+</script>
+</body>
+</html>
